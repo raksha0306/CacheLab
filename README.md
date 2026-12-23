@@ -53,9 +53,3 @@ Arguments in order are capacity bytes, block bytes, ways, policy (LRU, FIFO or R
 ## Model limits
 
 Cold start, one level, reads only. No writes, prefetching, coherence, hardware counters or cycle accuracy. Power-of-two capacity and block size, at most 4,096 lines, 1–100,000 reads. The UI offers capacities through 128 KiB. Detail charts are bounded, while counters and final state cover all reads. Random choices can differ across C++ library implementations.
-
-## Study path
-
-1. [Computer architecture](docs/PREREQUISITES.md)
-2. [C++ fundamentals](docs/CPP_BASICS.md)
-3. [Implementation walkthrough](docs/CODE_WALKTHROUGH.md)

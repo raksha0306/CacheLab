@@ -5,6 +5,4 @@ __pycache__/
 *.pyc
 *.log
 .streamlit/secrets.toml
-docs/INTERVIEW_PREPARATION.md
-docs/PROJECT_EXPLANATION.md
-docs/RESUME_DESCRIPTION.md
+/docs/
