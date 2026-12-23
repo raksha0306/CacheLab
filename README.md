@@ -59,6 +59,3 @@ Cold start, one level, reads only. No writes, prefetching, coherence, hardware c
 1. [Computer architecture](docs/PREREQUISITES.md)
 2. [C++ fundamentals](docs/CPP_BASICS.md)
 3. [Implementation walkthrough](docs/CODE_WALKTHROUGH.md)
-4. [Interview questions](docs/INTERVIEW_PREPARATION.md)
-5. [Practice explanations](docs/PROJECT_EXPLANATION.md)
-6. [Resume wording](docs/RESUME_DESCRIPTION.md)
