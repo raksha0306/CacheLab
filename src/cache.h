@@ -1,31 +1,38 @@
-#pragma once
-#include <cstdint>
-#include <random>
-#include <string>
-#include <vector>
+#ifndef CACHE_H
+#define CACHE_H
+#include <stdbool.h>
+#include <stdint.h>
 
-using U64 = std::uint64_t;
+#define MAX_EVENTS 1000
+#define MAX_READS 100000
 
-struct Line {
-    bool valid = false;
-    U64 tag = 0, inserted = 0, used = 0;
-};
+typedef enum { LRU, FIFO, RANDOM_WAY } Policy;
 
-struct Event {
-    U64 address, set, tag, way;
+typedef struct {
+    bool valid;
+    uint64_t tag;
+    unsigned inserted, used;
+} Line;
+
+typedef struct {
+    uint64_t address, tag, old_tag;
+    unsigned set, way;
     bool hit, eviction;
-    U64 oldTag;
-};
+} Event;
 
-class Cache {
-    U64 block, ways, sets;
-    std::string policy;
-    std::mt19937 random;
-    std::vector<Line> lines;
-    U64 count = 0, hits = 0, evictions = 0;
-    std::vector<Event> history;
-public:
-    Cache(U64 bytes, U64 blockSize, U64 associativity, std::string replacement, U64 seed);
-    void access(U64 address);
-    void report(double hitTime, double penalty, bool details) const;
-};
+typedef struct {
+    uint64_t block;
+    unsigned ways, sets, count, hits, evictions;
+    Policy policy;
+    Line *lines;
+    Event history[MAX_EVENTS];
+    uint32_t state[624];
+    unsigned next;
+} Cache;
+
+const char *cache_init(Cache *cache, uint64_t bytes, uint64_t block,
+                       uint64_t ways, const char *policy, uint64_t seed);
+void cache_access(Cache *cache, uint64_t address);
+void cache_report(const Cache *cache, double hit_time, double penalty, bool details);
+void cache_destroy(Cache *cache);
+#endif

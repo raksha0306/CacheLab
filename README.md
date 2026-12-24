@@ -1,6 +1,6 @@
 # CacheLab — CPU Cache Simulator and Memory Performance Analyzer
 
-Explore how placement, replacement and locality affect a single-level cache. The C++17 engine models reads of byte addresses. The Streamlit app uses actual engine output for every chart. Times are estimates, independent of the host CPU.
+Explore how placement, replacement and locality affect a single-level cache. The C17 engine models reads of byte addresses. The Streamlit app uses actual engine output for every chart. Times are estimates, independent of the host CPU.
 
 ## Start on Windows
 
@@ -12,13 +12,13 @@ Open the CacheLab folder in VS Code. Choose **Terminal → New Terminal**. In Po
 .\run.bat
 ```
 
-Setup creates a private .venv, installs the four packages in requirements.txt and calls build.bat. The first install needs Internet access. Tests rebuild the engine. After setup just use .\run.bat and open the localhost URL printed in the terminal. Press Ctrl+C to stop. Rerun .\build.bat after editing C++. Restart the app after rebuilding.
+Setup creates a private .venv, installs the four packages in requirements.txt and calls build.bat. The first install needs Internet access. Tests rebuild the engine. After setup just use .\run.bat and open the localhost URL printed in the terminal. Press Ctrl+C to stop. Rerun .\build.bat after editing C files. Restart the app after rebuilding.
 
 ### Prerequisites for a new Windows 10 PC
 
 - Install 64-bit Python 3.13 with pip and **Add python.exe to PATH** enabled. Check `python --version` and `python -m pip --version` in a new terminal.
-- Use a C++17 compiler with integer from_chars. This project was built with MSYS2 UCRT64 GCC 14.1. If missing, install MSYS2 in C:\msys64 and open its UCRT64 terminal. Run `pacman -Syu`, reopen if prompted, repeat the update, then run `pacman -S --needed mingw-w64-ucrt-x86_64-gcc`.
-- The build script selects C:\msys64\ucrt64\bin locally before trying G++ on PATH. If PowerShell shows an older compiler, check `C:\msys64\ucrt64\bin\g++.exe --version`. No permanent PATH change is needed.
+- Use a C17 compiler. This project was built with MSYS2 UCRT64 GCC 14.1. If missing, install MSYS2 in C:\msys64 and open its UCRT64 terminal. Run `pacman -Syu`, reopen if prompted, repeat the update, then run `pacman -S --needed mingw-w64-ucrt-x86_64-gcc`.
+- The build script selects C:\msys64\ucrt64\bin locally before trying GCC on PATH. If PowerShell shows an older compiler, check `C:\msys64\ucrt64\bin\gcc.exe --version`. No permanent PATH change is needed.
 - Git and VS Code are useful for development. Check `git --version` and `code --version`. Run scripts from the project folder, including when its path contains spaces.
 - If the default port is busy use `.\run.bat --server.port 8502`. For missing Python modules rerun setup. Use a local copy of the project and recreate .venv if moving between computers.
 
@@ -42,7 +42,7 @@ AMAT = hit time + miss fraction × additional miss penalty. Defaults are 1 ns an
 
 ## Architecture and CLI
 
-Streamlit → Python trace generation → subprocess → C++ cache → JSON → pandas and Plotly. No trace files are written during a run.
+Streamlit → Python trace generation → subprocess → C cache → JSON → pandas and Plotly. No trace files are written during a run.
 
 ```powershell
 '0 4 0 8 0' | .\build\cachelab.exe 8 4 2 LRU 42 1 100
@@ -52,4 +52,16 @@ Arguments in order are capacity bytes, block bytes, ways, policy (LRU, FIFO or R
 
 ## Model limits
 
-Cold start, one level, reads only. No writes, prefetching, coherence, hardware counters or cycle accuracy. Power-of-two capacity and block size, at most 4,096 lines, 1–100,000 reads. The UI offers capacities through 128 KiB. Detail charts are bounded, while counters and final state cover all reads. Random choices can differ across C++ library implementations.
+Cold start, one level, reads only. No writes, prefetching, coherence, hardware counters or cycle accuracy. Power-of-two capacity and block size, at most 4,096 lines, 1–100,000 reads. The UI offers capacities through 128 KiB. Detail charts are bounded, while counters and final state cover all reads. Random replacement uses a seeded MT19937 generator.
+
+## Engine implementation
+
+The default build uses only C17. Read src/main.c for input validation, src/cache.h for the data structures and src/cache.c for mapping, replacement and JSON output. The engine allocates the line array with calloc and releases it with free. Each lookup scans at most W ways. For N reads and L lines, total work is O(L + NW) and memory is O(L + 1000) including bounded history.
+
+The original C++17 sources in legacy/cpp are optional. To compare both engines in PowerShell with MSYS2 GCC 14.1, run these commands after setup.
+
+```powershell
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+g++ -std=c++17 -O2 -static legacy/cpp/main.cpp legacy/cpp/cache.cpp -o build/cachelab_cpp.exe
+.\.venv\Scripts\python tests/compare_engines.py
+```

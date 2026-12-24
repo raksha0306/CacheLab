@@ -78,7 +78,7 @@ if run or ("saved" not in st.session_state and kind == "Sequential"):
             trace = parse(source)
         else:
             trace = generate(kind, n, seed, stride, span)
-        with st.spinner("Running C++ simulations…"):
+        with st.spinner("Running C17 simulations…"):
             st.session_state.saved = signature, analyze(trace, *config)
     except (ValueError, OSError, RuntimeError, csv.Error) as error:
         st.error(str(error))
